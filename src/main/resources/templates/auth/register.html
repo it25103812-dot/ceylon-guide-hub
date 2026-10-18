@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="auth">
+  <aside class="auth-aside">
+    <h2>Join travellers and guides across Sri Lanka</h2>
+    <ul>
+      <li><i class="ic i-compass"></i><span>Travellers: compare guides by region, language, price and rating</span></li>
+      <li><i class="ic i-briefcase"></i><span>Guides: create a profile, set your own hourly rate and manage requests</span></li>
+      <li><i class="ic i-lock"></i><span>Your password is stored securely and never shown to anyone</span></li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="sub">It only takes a minute.</p>
+      <form th:action="@{/register}" th:object="${form}" method="post">
+        <div th:replace="~{fragments/forms :: globalErrors}"></div>
+        <div class="field"><label for="fullName">Full name</label>
+          <div class="input-icon"><i class="ic i-user"></i><input type="text" id="fullName" th:field="*{fullName}" placeholder="Your full name" autocomplete="name"></div>
+          <small class="err" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small></div>
+        <div class="field"><label for="email">Email address</label>
+          <div class="input-icon"><i class="ic i-mail"></i><input type="email" id="email" th:field="*{email}" placeholder="you@example.com" autocomplete="email"></div>
+          <small class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="input-icon"><i class="ic i-lock"></i><input type="password" id="password" th:field="*{password}" data-pw placeholder="At least 8 characters" autocomplete="new-password">
+            <button type="button" class="reveal" data-reveal="password" aria-label="Show password"><i class="ic i-eye"></i></button></div>
+          <small class="err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small></div>
+        <div class="field"><label>I am a&hellip;</label>
+          <div class="role-pick">
+            <label><input type="radio" name="role" value="TOURIST" th:checked="${form.role.name() == 'TOURIST'}"><span class="opt"><b><i class="ic i-compass"></i>Traveller</b><small>I want to book a guide</small></span></label>
+            <label><input type="radio" name="role" value="GUIDE" th:checked="${form.role.name() == 'GUIDE'}"><span class="opt"><b><i class="ic i-briefcase"></i>Tour guide</b><small>I offer guided tours</small></span></label>
+          </div></div>
+        <button class="btn lg block" type="submit">Create account</button>
+      </form>
+      <p class="switch">Already registered? <a th:href="@{/login}">Sign in</a></p>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Book a guide')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a th:href="@{/guides}">Guides</a><i class="ic i-arrow" style="font-size:.8em"></i>
+        <a th:href="@{/guides/{id}(id=${guide.id})}" th:text="${guide.user.fullName}">Guide</a><i class="ic i-arrow" style="font-size:.8em"></i><span>Book</span>
+    </nav>
+    <div class="book-layout">
+        <section class="card form-card">
+            <h1>Request a booking</h1>
+            <p class="muted">Tell <span th:text="${guide.user.fullName}">your guide</span> when you would like to meet. They will confirm or decline your request.</p>
+            <form th:action="@{/bookings}" th:object="${form}" method="post">
+                <div th:replace="~{fragments/forms :: globalErrors}"></div>
+                <input type="hidden" th:field="*{guideId}">
+                <div class="row">
+                    <div class="field"><label for="tourDate">Tour date</label><input type="date" id="tourDate" th:field="*{tourDate}">
+                        <small class="err" th:if="${#fields.hasErrors('tourDate')}" th:errors="*{tourDate}"></small></div>
+                    <div class="field"><label for="durationHours">Duration (hours)</label><input type="number" id="durationHours" th:field="*{durationHours}" min="1" max="12">
+                        <small class="err" th:if="${#fields.hasErrors('durationHours')}" th:errors="*{durationHours}"></small></div>
+                </div>
+                <div class="row">
+                    <div class="field"><label for="numberOfPeople">Number of people</label><input type="number" id="numberOfPeople" th:field="*{numberOfPeople}" min="1" max="30">
+                        <small class="err" th:if="${#fields.hasErrors('numberOfPeople')}" th:errors="*{numberOfPeople}"></small></div>
+                    <div class="field"><label for="meetingPoint">Meeting point</label><input type="text" id="meetingPoint" th:field="*{meetingPoint}" placeholder="Hotel, station or landmark"></div>
+                </div>
+                <div class="field"><label for="notes">Notes for your guide</label><textarea id="notes" th:field="*{notes}" placeholder="Interests, pace, accessibility needs, anything that helps your guide prepare"></textarea></div>
+                <div class="form-actions">
+                    <button class="btn gold lg" type="submit"><i class="ic i-calendar"></i>Send booking request</button>
+                    <a class="btn ghost lg" th:href="@{/guides/{id}(id=${guide.id})}">Cancel</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="card summary" aria-label="Booking summary">
+            <div class="g-top">
+                <span class="avatar" th:classappend="'av-' + ${guide.id % 5}" th:text="${#strings.substring(guide.user.fullName,0,1)}">N</span>
+                <div><h3 th:text="${guide.user.fullName}" style="margin:0">Guide</h3>
+                    <span class="muted" style="font-size:.88rem"><i class="ic i-pin"></i> <span th:text="${guide.region}">Kandy</span></span></div>
+            </div>
+            <dl>
+                <div><dt>Hourly rate</dt><dd th:text="'$' + ${#numbers.formatDecimal(guide.hourlyRate,1,2)}">$25.00</dd></div>
+                <div><dt>Date</dt><dd id="sum-date">&mdash;</dd></div>
+                <div><dt>Duration</dt><dd id="sum-hours">&mdash;</dd></div>
+                <div><dt>Group size</dt><dd id="sum-people">&mdash;</dd></div>
+            </dl>
+            <div class="total"><span>Estimated total</span><b id="price-estimate" th:attr="data-rate=${guide.hourlyRate}">&mdash;</b></div>
+            <p class="muted" style="font-size:.82rem;margin:12px 0 0">Nothing is charged online. You settle the final amount with your guide.</p>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

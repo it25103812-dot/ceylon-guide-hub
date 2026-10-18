@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="globalErrors">
+    <div class="alert error" th:each="e : ${#fields.globalErrors()}"><i class="ic i-x"></i><span th:text="${e}"></span></div>
+</div>
+<div th:fragment="guideFields">
+    <div class="field"><label for="headline">Headline</label>
+        <input type="text" id="headline" th:field="*{headline}">
+        <small class="err" th:if="${#fields.hasErrors('headline')}" th:errors="*{headline}"></small></div>
+    <div class="field"><label for="bio">About</label>
+        <textarea id="bio" th:field="*{bio}"></textarea>
+        <small class="err" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></small></div>
+    <div class="row">
+        <div class="field"><label for="region">Home region</label>
+            <select id="region" th:field="*{region}"><option th:each="r : ${regions}" th:value="${r}" th:text="${r}"></option></select></div>
+        <div class="field"><label for="hourlyRate">Hourly rate (USD)</label>
+            <input type="number" step="0.01" id="hourlyRate" th:field="*{hourlyRate}">
+            <small class="err" th:if="${#fields.hasErrors('hourlyRate')}" th:errors="*{hourlyRate}"></small></div>
+    </div>
+    <div class="field"><label for="languages">Languages (comma separated)</label>
+        <input type="text" id="languages" th:field="*{languages}" placeholder="English, Sinhala, German">
+        <div class="chips" style="margin-top:8px"><button type="button" class="chip line" th:each="l : ${languageOptions}" data-add-to="languages" th:text="${l}"></button></div>
+        <small class="err" th:if="${#fields.hasErrors('languages')}" th:errors="*{languages}"></small></div>
+    <div class="field"><label for="specialties">Specialties (comma separated)</label>
+        <input type="text" id="specialties" th:field="*{specialties}" placeholder="Cultural Heritage, Wildlife Safari">
+        <div class="chips" style="margin-top:8px"><button type="button" class="chip line" th:each="s : ${specialtyOptions}" data-add-to="specialties" th:text="${s}"></button></div>
+        <small class="err" th:if="${#fields.hasErrors('specialties')}" th:errors="*{specialties}"></small></div>
+    <div class="row">
+        <div class="field"><label for="yearsExperience">Years of experience</label>
+            <input type="number" id="yearsExperience" th:field="*{yearsExperience}">
+            <small class="err" th:if="${#fields.hasErrors('yearsExperience')}" th:errors="*{yearsExperience}"></small></div>
+        <div class="field"><label for="phone">Phone</label>
+            <input type="text" id="phone" th:field="*{phone}"></div>
+    </div>
+</div>
+</body>
+</html>

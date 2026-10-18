@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 624" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sri Lankan landscape with Sigiriya rock, tea hills and palm trees at golden hour">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14614d"/>
+      <stop offset=".42" stop-color="#d9bd6c"/>
+      <stop offset=".7" stop-color="#f7dfa0"/>
+      <stop offset="1" stop-color="#fbeec6"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7dfa0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f7dfa0" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="624" fill="url(#sky)"/>
+  <circle cx="410" cy="292" r="118" fill="#fff3cf" opacity=".22"/>
+  <circle cx="410" cy="292" r="72" fill="#fff6dc"/>
+  <g fill="none" stroke="#0b4f3e" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+    <path d="M120 150q8-8 16 0q8-8 16 0"/><path d="M168 118q6-6 12 0q6-6 12 0"/><path d="M96 196q5-5 10 0q5-5 10 0"/>
+  </g>
+  <path d="M0 392Q80 330 170 366T350 352T600 376V624H0z" fill="#6fb596" opacity=".7"/>
+  <g>
+    <path d="M232 430L262 336Q272 304 304 302L398 300Q428 302 436 330L470 430z" fill="#2f6b58"/>
+    <path d="M262 336Q272 304 304 302L398 300Q428 302 436 330Q380 318 330 320Q290 320 262 336z" fill="#4fa07f"/>
+    <g stroke="#ffffff" stroke-opacity=".14" stroke-width="2" fill="none"><path d="M270 372Q340 360 420 372"/><path d="M256 404Q344 390 450 404"/></g>
+  </g>
+  <rect y="360" width="600" height="110" fill="url(#mist)"/>
+  <path d="M0 440Q120 372 262 430T520 418T600 436V624H0z" fill="#2d8a6b"/>
+  <path d="M0 510Q150 430 330 496T600 476V624H0z" fill="#0f6a52"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="2.2" stroke-linecap="round">
+    <path d="M20 524Q150 450 320 514T590 496"/><path d="M0 546Q160 474 330 536T600 520"/><path d="M0 568Q170 498 340 558T600 544"/>
+  </g>
+  <path d="M0 588Q210 540 390 584T600 570V624H0z" fill="#073a2d"/>
+  <g stroke="#052a21" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M92 624Q104 520 138 428"/><path d="M520 624Q512 540 546 454"/>
+  </g>
+  <g fill="#0b4f3e">
+    <path d="M138 428q-62-12-96 26q52-20 96-26z"/><path d="M138 428q50-40 108-8q-60-6-108 8z"/><path d="M138 428q-14-60-64-70q48 22 64 70z"/><path d="M138 428q30-58 86-58q-52 14-86 58z"/>
+    <path d="M546 454q-56-12-86 22q48-18 86-22z"/><path d="M546 454q46-38 100-8q-56-4-100 8z"/><path d="M546 454q-12-54-58-62q44 20 58 62z"/><path d="M546 454q26-52 78-54q-48 12-78 54z"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Edit guide')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head"><div><h1>Edit guide</h1><p th:text="${guide.user.fullName}">Name</p></div></div>
+    <nav th:replace="~{fragments/layout :: adminnav('guides')}"></nav>
+    <section class="card form-card wide" style="margin:0">
+    <form th:action="@{/admin/guides/{id}(id=${guide.id})}" th:object="${form}" method="post">
+        <div th:replace="~{fragments/forms :: globalErrors}"></div>
+        <div th:replace="~{fragments/forms :: guideFields}"></div>
+        <div class="form-actions"><button class="btn" type="submit">Save changes</button><a class="btn ghost" th:href="@{/admin/guides}">Cancel</a></div>
+    </form></section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

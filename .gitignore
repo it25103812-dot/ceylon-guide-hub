@@ -1,0 +1,14 @@
+target/
+build/
+*.class
+*.log
+.env
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+*.zip
+*.xlsx

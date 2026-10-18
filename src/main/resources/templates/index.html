@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <h1>Explore Sri Lanka with a local guide you can trust</h1>
+            <p class="lead">From the rock fortress of Sigiriya to the tea hills of Ella, book verified and reviewed guides in a few minutes.</p>
+        </div>
+        <figure class="hero-art" style="margin:0">
+            <img th:src="@{/images/hero.svg}" alt="Illustration of Sigiriya rock, tea hills and palm trees at sunset">
+            <figcaption><span>Sigiriya</span><span>Ella</span><span>Mirissa</span></figcaption>
+        </figure>
+    </div>
+</section>
+
+<div class="container finder">
+    <form th:action="@{/guides}" method="get" role="search">
+        <div>
+            <label for="f-keyword">Search</label>
+            <div class="input-icon"><i class="ic i-search"></i>
+                <input type="search" id="f-keyword" name="keyword" placeholder="Guide name, place or experience"></div>
+        </div>
+        <div>
+            <label for="f-region">Region</label>
+            <select id="f-region" name="region"><option value="">Anywhere in Sri Lanka</option>
+                <option th:each="r : ${regions}" th:value="${r}" th:text="${r}"></option></select>
+        </div>
+        <div>
+            <label for="f-language">Language</label>
+            <select id="f-language" name="language"><option value="">Any language</option>
+                <option th:each="l : ${languageOptions}" th:value="${l}" th:text="${l}"></option></select>
+        </div>
+        <button class="btn gold" type="submit"><i class="ic i-search"></i>Find guides</button>
+    </form>
+</div>
+
+<main class="container">
+    <div class="trust">
+        <div class="trust-item"><span class="ti"><i class="ic i-shield"></i></span>
+            <div><h3>Verified profiles</h3><p>Guides carry a green badge once our team has checked their profile.</p></div></div>
+        <div class="trust-item"><span class="ti"><i class="ic i-star"></i></span>
+            <div><h3>Reviews from real tours</h3><p>Only travellers with a completed booking can review a guide.</p></div></div>
+        <div class="trust-item"><span class="ti"><i class="ic i-calendar"></i></span>
+            <div><h3>Simple requests</h3><p>Pick a date and send a request. Your guide confirms it, and nothing is charged online.</p></div></div>
+    </div>
+
+    <section class="band">
+        <div class="sec-head">
+            <div><h2>Popular destinations</h2><p>Choose a region and meet the guides who know it best.</p></div>
+            <a class="btn-link" th:href="@{/guides}">All regions <i class="ic i-arrow"></i></a>
+        </div>
+        <div class="dest-grid">
+            <a class="dest" style="--c:#9a5a14" th:href="@{/guides(region='Sigiriya')}"><b>Sigiriya <i class="ic i-arrow"></i></b><span>Ancient rock fortress</span></a>
+            <a class="dest" style="--c:#2d6a4f" th:href="@{/guides(region='Ella')}"><b>Ella <i class="ic i-arrow"></i></b><span>Hills and tea trails</span></a>
+            <a class="dest" style="--c:#1f6f8b" th:href="@{/guides(region='Mirissa')}"><b>Mirissa <i class="ic i-arrow"></i></b><span>Beaches and whales</span></a>
+            <a class="dest" style="--c:#6b4a7a" th:href="@{/guides(region='Kandy')}"><b>Kandy <i class="ic i-arrow"></i></b><span>Temple of the Tooth</span></a>
+            <a class="dest" style="--c:#7a3b2e" th:href="@{/guides(region='Yala')}"><b>Yala <i class="ic i-arrow"></i></b><span>Leopard safaris</span></a>
+            <a class="dest" style="--c:#3f5f7a" th:href="@{/guides(region='Galle')}"><b>Galle <i class="ic i-arrow"></i></b><span>Colonial fort</span></a>
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="sec-head">
+            <div><h2>Top-rated guides</h2><p>Loved by travellers from around the world.</p></div>
+            <a class="btn-link" th:href="@{/guides}">Browse all guides <i class="ic i-arrow"></i></a>
+        </div>
+        <div class="grid">
+            <article class="card gcard" th:each="g : ${featured}">
+                <div class="g-top">
+                    <span class="avatar" th:classappend="'av-' + ${g.id % 5}" th:text="${#strings.substring(g.user.fullName,0,1)}">N</span>
+                    <div>
+                        <h3><a th:href="@{/guides/{id}(id=${g.id})}" th:text="${g.user.fullName}">Name</a>
+                            <span class="vbadge" th:if="${g.verified}" title="Verified guide"><i class="ic i-check"></i></span></h3>
+                        <span class="rating" th:if="${g.reviewCount > 0}"><span class="stars" th:text="${g.stars}"></span>
+                            <span th:text="${#numbers.formatDecimal(g.averageRating,1,1)}">4.8</span><small th:text="'(' + ${g.reviewCount} + ')'">(12)</small></span>
+                        <span class="rating" th:unless="${g.reviewCount > 0}"><small>New on Ceylon Guide Hub</small></span>
+                    </div>
+                </div>
+                <p class="g-head" th:text="${g.headline}">Headline</p>
+                <div class="chips">
+                    <span class="chip line"><i class="ic i-pin"></i><span th:text="${g.region}">Kandy</span></span>
+                    <span class="chip line"><i class="ic i-clock"></i><span th:text="${g.yearsExperience} + ' yrs'">5 yrs</span></span>
+                </div>
+                <div class="g-foot">
+                    <span class="price"><b th:text="'$' + ${#numbers.formatDecimal(g.hourlyRate,1,2)}">$25</b> <span>/ hour</span></span>
+                    <a class="btn-link" th:href="@{/guides/{id}(id=${g.id})}">View profile <i class="ic i-arrow"></i></a>
+                </div>
+            </article>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(featured)}">
+            <i class="ic i-compass"></i><h3>No verified guides yet</h3>
+            <p>Guides appear here once they have been verified.</p>
+            <a class="btn" th:href="@{/guides}">Browse all guides</a>
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="sec-head"><div><h2>How it works</h2><p>Three steps from idea to itinerary.</p></div></div>
+        <div class="steps">
+            <div class="step"><small>Step 1</small><h3>Search</h3><p>Filter by region, language, specialty, price and rating.</p></div>
+            <div class="step"><small>Step 2</small><h3>Book</h3><p>Send a request for your date. The guide confirms it quickly.</p></div>
+            <div class="step"><small>Step 3</small><h3>Review</h3><p>After the tour, share an honest review to help other travellers.</p></div>
+        </div>
+    </section>
+
+    <section class="band" style="padding-bottom:72px">
+        <div class="cta">
+            <div><h2>Are you a local guide?</h2><p>Create a profile, set your own rate and reach travellers from around the world.</p></div>
+            <a class="btn gold lg" th:href="@{/register}" sec:authorize="!isAuthenticated()">Become a guide</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

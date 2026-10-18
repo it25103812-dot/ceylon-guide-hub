@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Guide dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head">
+        <div><h1>Welcome, <span th:text="${guide.user.fullName}">Guide</span></h1><p>Manage your booking requests and keep your profile up to date.</p></div>
+        <div class="actions">
+            <a class="btn" th:href="@{/guide/profile}"><i class="ic i-edit"></i>Edit my profile</a>
+            <a class="btn ghost" th:href="@{/guides/{id}(id=${guide.id})}">View public page</a>
+        </div>
+    </div>
+
+    <div class="alert" th:unless="${guide.verified}" style="background:var(--gold-l);border-color:#f0d9a0;color:var(--gold-d)">
+        <i class="ic i-hourglass"></i><span>Your profile is waiting for verification. You will get the green badge once our team has reviewed it.</span>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat"><span class="stat-ic"><i class="ic i-star"></i></span>
+            <div><b th:text="${guide.reviewCount > 0} ? ${#numbers.formatDecimal(guide.averageRating,1,1)} : '&ndash;'">4.8</b><span>Average rating</span></div></div>
+        <div class="stat"><span class="stat-ic"><i class="ic i-message"></i></span>
+            <div><b th:text="${guide.reviewCount}">0</b><span>Reviews</span></div></div>
+        <div class="stat" th:classappend="${guide.verified} ? 'green' : 'warn'"><span class="stat-ic"><i class="ic i-shield"></i></span>
+            <div><b th:text="${guide.verified} ? 'Verified' : 'Pending'">-</b><span>Verification</span></div></div>
+        <div class="stat" th:classappend="${guide.active} ? 'blue'"><span class="stat-ic"><i class="ic i-eye"></i></span>
+            <div><b th:text="${guide.active} ? 'Visible' : 'Hidden'">-</b><span>Listing</span></div></div>
+    </div>
+
+    <section>
+        <h2>Booking requests</h2>
+        <div class="empty" th:if="${#lists.isEmpty(bookings)}">
+            <i class="ic i-calendar"></i><h3>No bookings yet</h3>
+            <p>Requests from travellers will show up here. A complete profile helps you get found.</p>
+            <a class="btn" th:href="@{/guide/profile}">Complete my profile</a>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}"><table>
+            <thead><tr><th>Tour date</th><th>Traveller</th><th>Details</th><th class="num">Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody><tr th:each="b : ${bookings}">
+                <td style="white-space:nowrap" th:text="${#temporals.format(b.tourDate,'dd MMM yyyy')}"></td>
+                <td><div class="cell-user"><span class="avatar sm" th:classappend="'av-' + ${b.tourist.id % 5}" th:text="${#strings.substring(b.tourist.fullName,0,1)}">T</span>
+                    <b th:text="${b.tourist.fullName}">Traveller</b></div></td>
+                <td style="min-width:220px"><span th:text="${b.durationHours} + ' h, ' + ${b.numberOfPeople} + (${b.numberOfPeople} == 1 ? ' person' : ' people')"></span>
+                    <div class="muted" style="font-size:.85rem" th:if="${b.meetingPoint != null and !#strings.isEmpty(b.meetingPoint)}"><i class="ic i-pin"></i> <span th:text="${b.meetingPoint}"></span></div>
+                    <div class="muted" style="font-size:.85rem" th:if="${b.notes != null and !#strings.isEmpty(b.notes)}" th:text="${b.notes}"></div></td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(b.totalPrice,1,2)}"></td>
+                <td><span class="pill" th:classappend="'s-' + ${b.status.name().toLowerCase()}" th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Pending</span></td>
+                <td><div class="actions">
+                    <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/guide/bookings/{id}/confirm(id=${b.id})}" method="post"><button class="btn small" type="submit"><i class="ic i-check"></i>Confirm</button></form>
+                    <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/guide/bookings/{id}/reject(id=${b.id})}" method="post" data-confirm="Reject this request?"><button class="btn danger-ghost small" type="submit">Reject</button></form>
+                    <form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{/guide/bookings/{id}/complete(id=${b.id})}" method="post"><button class="btn gold small" type="submit">Mark completed</button></form>
+                </div></td></tr></tbody></table></div>
+    </section>
+
+    <section class="section-gap">
+        <h2>Recent reviews</h2>
+        <div class="empty" th:if="${#lists.isEmpty(reviews)}" style="padding:36px 20px"><i class="ic i-message"></i><h3>No reviews yet</h3><p style="margin:0">Travellers can review you after a completed tour.</p></div>
+        <div class="card" th:unless="${#lists.isEmpty(reviews)}" style="padding:4px 24px">
+            <article class="review-item" th:each="r : ${reviews}">
+                <span class="avatar sm" th:classappend="'av-' + ${r.tourist.id % 5}" th:text="${#strings.substring(r.tourist.fullName,0,1)}">T</span>
+                <div><div class="who"><b th:text="${r.tourist.fullName}">Traveller</b><span class="stars" th:text="${r.stars}"></span></div>
+                    <p th:text="${r.comment}"></p></div>
+            </article>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

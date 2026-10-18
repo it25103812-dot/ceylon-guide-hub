@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Manage bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head"><div><h1>Bookings</h1><p>Review every request and correct a status when needed.</p></div></div>
+    <nav th:replace="~{fragments/layout :: adminnav('bookings')}"></nav>
+    <div class="toolbar">
+        <div class="search"><i class="ic i-search"></i><input type="search" placeholder="Search traveller, guide or status" aria-label="Search bookings" data-table-filter="#bookings-table" data-count="bookings-count"></div>
+        <span class="count" id="bookings-count"></span>
+    </div>
+    <div class="table-wrap"><table id="bookings-table">
+        <thead><tr><th>ID</th><th>Tour date</th><th>Traveller</th><th>Guide</th><th class="num">Total</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr th:each="b : ${bookings}">
+                <td class="muted" th:text="'#' + ${b.id}"></td>
+                <td th:text="${#temporals.format(b.tourDate,'dd MMM yyyy')}"></td>
+                <td th:text="${b.tourist.fullName}"></td>
+                <td th:text="${b.guide.user.fullName}"></td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(b.totalPrice,1,2)}"></td>
+                <td><span class="pill" th:classappend="'s-' + ${b.status.name().toLowerCase()}" th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Pending</span></td>
+                <td><div class="actions">
+                    <form th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post">
+                        <select name="status" aria-label="Booking status"><option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.capitalize(#strings.toLowerCase(s))}" th:selected="${s == b.status}"></option></select>
+                        <button class="btn small" type="submit">Set</button></form>
+                    <form th:action="@{/admin/bookings/{id}/delete(id=${b.id})}" method="post" data-confirm="Delete this booking (and its review)?"><button class="btn danger-ghost small" type="submit"><i class="ic i-trash"></i>Delete</button></form>
+                </div></td>
+            </tr>
+            <tr class="no-match" style="display:none"><td colspan="7">No bookings match your search.</td></tr>
+        </tbody></table></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

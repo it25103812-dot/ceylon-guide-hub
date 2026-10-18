@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Manage reviews')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head"><div><h1>Reviews</h1><p>Remove reviews that break the community rules.</p></div></div>
+    <nav th:replace="~{fragments/layout :: adminnav('reviews')}"></nav>
+    <div class="toolbar">
+        <div class="search"><i class="ic i-search"></i><input type="search" placeholder="Search guide, traveller or comment" aria-label="Search reviews" data-table-filter="#reviews-table" data-count="reviews-count"></div>
+        <span class="count" id="reviews-count"></span>
+    </div>
+    <div class="table-wrap"><table id="reviews-table">
+        <thead><tr><th>Guide</th><th>Traveller</th><th>Rating</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr th:each="r : ${reviews}">
+                <td th:text="${r.guide.user.fullName}"></td>
+                <td th:text="${r.tourist.fullName}"></td>
+                <td><span class="stars" th:text="${r.stars}"></span></td>
+                <td style="min-width:260px;max-width:420px" th:text="${r.comment}"></td>
+                <td th:text="${#temporals.format(r.createdAt,'dd MMM yyyy')}"></td>
+                <td><form th:action="@{/admin/reviews/{id}/delete(id=${r.id})}" method="post" data-confirm="Delete this review?"><button class="btn danger-ghost small" type="submit"><i class="ic i-trash"></i>Delete</button></form></td>
+            </tr>
+            <tr class="no-match" style="display:none"><td colspan="6">No reviews match your search.</td></tr>
+        </tbody></table></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

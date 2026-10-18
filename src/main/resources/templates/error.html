@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <section class="error-box">
+        <div class="code" th:text="${status != null} ? ${status} : 'Oops'">500</div>
+        <h1 th:text="${title != null} ? ${title} : 'Something went wrong'">Error</h1>
+        <p th:text="${message != null and message != ''} ? ${message} : 'The page you requested could not be shown.'"></p>
+        <div class="form-actions" style="justify-content:center">
+            <a class="btn" th:href="@{/}">Back to home</a>
+            <a class="btn ghost" th:href="@{/guides}">Find a guide</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

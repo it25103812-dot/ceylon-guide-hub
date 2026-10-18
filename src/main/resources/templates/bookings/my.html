@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page"><section>
+
+    <div class="page-head">
+        <div>
+            <h1>My bookings</h1>
+            <p th:unless="${#lists.isEmpty(bookings)}"
+               th:text="${#lists.size(bookings)} + (${#lists.size(bookings)} == 1 ? ' booking' : ' bookings') + ' so far'"></p>
+        </div>
+        <a class="btn" th:href="@{/guides}"><i class="ic i-plus"></i>New booking</a>
+    </div>
+    <div class="bk-tabs" id="bk-tabs" th:unless="${#lists.isEmpty(bookings)}">
+        <button type="button" class="bk-tab on" data-filter="all">All <b>0</b></button>
+        <button type="button" class="bk-tab" data-filter="active">Upcoming <b>0</b></button>
+        <button type="button" class="bk-tab" data-filter="done">Completed <b>0</b></button>
+        <button type="button" class="bk-tab" data-filter="closed">Cancelled <b>0</b></button>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(bookings)}">
+        <i class="ic i-calendar"></i>
+        <h3>No bookings yet</h3>
+        <p>Pick a local guide and send your first booking request.</p>
+        <a class="btn gold" th:href="@{/guides}">Find a guide</a>
+    </div>
+
+    <div class="bk-list" id="bk-list" th:unless="${#lists.isEmpty(bookings)}">
+        <article class="bk" th:each="b : ${bookings}"
+                 th:classappend="'bk-' + ${b.status.name().toLowerCase()}"
+                 th:attr="data-group=${b.status.name() == 'PENDING' or b.status.name() == 'CONFIRMED' ? 'active' : (b.status.name() == 'COMPLETED' ? 'done' : 'closed')}">
+
+            <div class="bk-date">
+                <small th:text="${#temporals.format(b.tourDate,'EEE')}">Mon</small>
+                <b th:text="${#temporals.format(b.tourDate,'dd')}">19</b>
+                <small th:text="${#temporals.format(b.tourDate,'MMM yyyy')}">Oct 2026</small>
+            </div>
+
+            <div class="bk-main">
+                <div class="bk-guide">
+                    <span class="avatar" th:classappend="'av-' + ${b.guide.id % 5}" th:text="${#strings.substring(b.guide.user.fullName,0,1)}">R</span>
+                    <a th:href="@{/guides/{id}(id=${b.guide.id})}" th:text="${b.guide.user.fullName}">Guide name</a>
+                </div>
+                <div class="bk-meta">
+                    <span><i class="ic i-clock"></i>
+                        <span th:text="${b.durationHours} + (${b.durationHours} == 1 ? ' hour' : ' hours')">4 hours</span></span>
+                    <span><i class="ic i-users"></i>
+                        <span th:text="${b.numberOfPeople} + (${b.numberOfPeople} == 1 ? ' person' : ' people')">2 people</span></span>
+                    <span th:if="${b.meetingPoint != null and !#strings.isEmpty(b.meetingPoint)}"><i class="ic i-pin"></i>
+                        <span th:text="${b.meetingPoint}">Meeting point</span></span>
+                </div>
+                <p class="bk-hint" th:switch="${b.status.name()}">
+                    <span th:case="'PENDING'">Waiting for the guide to confirm.</span>
+                    <span th:case="'CONFIRMED'">Confirmed by your guide.</span>
+                    <span th:case="'COMPLETED'">Tour finished. Share how it went.</span>
+                    <span th:case="'REJECTED'">The guide could not take this booking.</span>
+                    <span th:case="'CANCELLED'">You cancelled this booking.</span>
+                </p>
+            </div>
+
+            <div class="bk-side">
+                <div class="bk-total" th:text="'$' + ${#numbers.formatDecimal(b.totalPrice,1,2)}">$120.00</div>
+                <span class="pill" th:classappend="'s-' + ${b.status.name().toLowerCase()}"
+                      th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Pending</span>
+                <div class="actions">
+                    <form th:if="${b.status.name() == 'PENDING' or b.status.name() == 'CONFIRMED'}" th:action="@{/bookings/{id}/cancel(id=${b.id})}" method="post" data-confirm="Cancel this booking?">
+                        <button class="btn danger-ghost small" type="submit">Cancel booking</button></form>
+                    <a class="btn small" th:if="${b.status.name() == 'COMPLETED' and !reviewed.containsKey(b.id)}" th:href="@{/reviews/new(bookingId=${b.id})}">Leave review</a>
+                    <a class="btn ghost small" th:if="${reviewed.containsKey(b.id)}" th:href="@{/reviews/{id}/edit(id=${reviewed[b.id].id})}">Edit review</a>
+                    <form th:if="${reviewed.containsKey(b.id)}" th:action="@{/reviews/{id}/delete(id=${reviewed[b.id].id})}" method="post" data-confirm="Delete your review?">
+                        <button class="btn danger-ghost small" type="submit">Delete review</button></form>
+                </div>
+            </div>
+        </article>
+    </div>
+</section></main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

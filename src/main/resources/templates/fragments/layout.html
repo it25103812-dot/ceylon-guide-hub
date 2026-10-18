@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#073a2d">
+    <title th:text="${title} + ' | Ceylon Guide Hub'">Ceylon Guide Hub</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- ============ Top navigation ============ -->
+<header class="site-header" th:fragment="nav">
+    <div class="container">
+        <a class="brand" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt="">Ceylon Guide Hub</a>
+        <button type="button" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i class="ic i-menu"></i></button>
+        <nav class="nav-links" id="nav-links" aria-label="Main">
+            <a th:href="@{/guides}">Find a guide</a>
+            <a th:href="@{/my/bookings}" sec:authorize="hasRole('TOURIST')">My bookings</a>
+            <a th:href="@{/guide/dashboard}" sec:authorize="hasRole('GUIDE')">Dashboard</a>
+            <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
+            <span class="nav-spacer"></span>
+            <div class="nav-actions">
+                <a class="btn ghost small" th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in</a>
+                <a class="btn small" th:href="@{/register}" sec:authorize="!isAuthenticated()">Join free</a>
+                <details class="usermenu" sec:authorize="isAuthenticated()">
+                    <summary aria-label="Account menu">
+                        <span class="avatar" th:text="${#strings.substring(#authentication.name,0,1)}">U</span>
+                        <i class="ic i-chevron"></i>
+                    </summary>
+                    <div class="menu-pop">
+                        <div class="who">
+                            <b sec:authentication="name">user@example.com</b>
+                            <span sec:authorize="hasRole('ADMIN')">Administrator</span>
+                            <span sec:authorize="hasRole('GUIDE')">Tour guide</span>
+                            <span sec:authorize="hasRole('TOURIST')">Traveller</span>
+                        </div>
+                        <a th:href="@{/my/bookings}" sec:authorize="hasRole('TOURIST')"><i class="ic i-calendar"></i>My bookings</a>
+                        <a th:href="@{/guide/dashboard}" sec:authorize="hasRole('GUIDE')"><i class="ic i-grid"></i>Dashboard</a>
+                        <a th:href="@{/guide/profile}" sec:authorize="hasRole('GUIDE')"><i class="ic i-edit"></i>Edit my profile</a>
+                        <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')"><i class="ic i-grid"></i>Admin dashboard</a>
+                        <hr>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit"><i class="ic i-logout"></i>Sign out</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- ============ Flash messages (toasts) ============ -->
+<div th:fragment="flash" class="toasts" aria-live="polite">
+    <div class="toast" role="status" th:if="${success}"><i class="ic i-check"></i><p th:text="${success}"></p></div>
+    <div class="toast error" role="alert" th:if="${error}"><i class="ic i-x"></i><p th:text="${error}"></p></div>
+</div>
+
+<!-- ============ Admin section tabs: ~{fragments/layout :: adminnav('users')} ============ -->
+<nav class="admin-tabs" th:fragment="adminnav(active)" aria-label="Admin sections">
+    <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'on'" th:attr="aria-current=${active == 'dashboard'} ? 'page'"><i class="ic i-grid"></i>Overview</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'on'" th:attr="aria-current=${active == 'users'} ? 'page'"><i class="ic i-users"></i>Users</a>
+    <a th:href="@{/admin/guides}" th:classappend="${active == 'guides'} ? 'on'" th:attr="aria-current=${active == 'guides'} ? 'page'"><i class="ic i-compass"></i>Guides</a>
+    <a th:href="@{/admin/bookings}" th:classappend="${active == 'bookings'} ? 'on'" th:attr="aria-current=${active == 'bookings'} ? 'page'"><i class="ic i-calendar"></i>Bookings</a>
+    <a th:href="@{/admin/reviews}" th:classappend="${active == 'reviews'} ? 'on'" th:attr="aria-current=${active == 'reviews'} ? 'page'"><i class="ic i-message"></i>Reviews</a>
+</nav>
+
+<!-- ============ Footer ============ -->
+<footer class="site-footer" th:fragment="footer">
+    <div class="container footer-grid">
+        <div class="f-brand">
+            <a class="brand" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt="">Ceylon Guide Hub</a>
+            <p>Book trusted local guides for every corner of Sri Lanka.</p>
+        </div>
+        <div class="f-col" role="navigation" aria-label="Explore">
+            <h4>Explore</h4>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/guides}">Find a guide</a>
+            <a th:href="@{/guides(verifiedOnly=true)}">Verified guides</a>
+        </div>
+        <div class="f-col" role="navigation" aria-label="Account">
+            <h4>Account</h4>
+            <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in</a>
+            <a th:href="@{/register}" sec:authorize="!isAuthenticated()">Create an account</a>
+            <a th:href="@{/my/bookings}" sec:authorize="hasRole('TOURIST')">My bookings</a>
+            <a th:href="@{/guide/dashboard}" sec:authorize="hasRole('GUIDE')">Guide dashboard</a>
+            <a th:href="@{/guide/profile}" sec:authorize="hasRole('GUIDE')">My profile</a>
+            <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin dashboard</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            <span>&copy; <span th:text="${#temporals.createToday().year}">2026</span> Ceylon Guide Hub. All rights reserved.</span>
+            <span>Prices shown in USD</span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="auth">
+  <aside class="auth-aside">
+    <h2>Book guides who know Sri Lanka best</h2>
+    <ul>
+      <li><i class="ic i-shield"></i><span>Profiles checked by our team before they get the verified badge</span></li>
+      <li><i class="ic i-star"></i><span>Reviews written only by travellers who completed a tour</span></li>
+      <li><i class="ic i-calendar"></i><span>Track every request from pending to completed in one place</span></li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to manage your bookings.</p>
+      <div class="alert error" th:if="${param.error}"><i class="ic i-x"></i><span>Invalid email or password, or the account is disabled.</span></div>
+      <div class="alert success" th:if="${param.logout}"><i class="ic i-check"></i><span>You have been signed out.</span></div>
+      <div class="alert success" th:if="${success}"><i class="ic i-check"></i><span th:text="${success}"></span></div>
+      <form th:action="@{/login}" method="post">
+        <div class="field"><label for="username">Email address</label>
+          <div class="input-icon"><i class="ic i-mail"></i>
+            <input type="email" id="username" name="username" placeholder="you@example.com" autocomplete="username" required autofocus></div></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="input-icon"><i class="ic i-lock"></i>
+            <input type="password" id="password" name="password" data-pw placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="reveal" data-reveal="password" aria-label="Show password"><i class="ic i-eye"></i></button></div></div>
+        <button class="btn lg block" type="submit">Sign in</button>
+      </form>
+      <p class="switch">New to Ceylon Guide Hub? <a th:href="@{/register}">Create an account</a></p>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

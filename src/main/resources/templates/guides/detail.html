@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Guide profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a th:href="@{/guides}">Guides</a><i class="ic i-arrow" style="font-size:.8em"></i><span th:text="${guide.user.fullName}">Name</span>
+    </nav>
+
+    <section class="card profile-head">
+        <span class="avatar xl" th:classappend="'av-' + ${guide.id % 5}" th:text="${#strings.substring(guide.user.fullName,0,1)}">N</span>
+        <div>
+            <h1><span th:text="${guide.user.fullName}">Name</span>
+                <span class="chip ok" th:if="${guide.verified}"><i class="ic i-shield"></i>Verified guide</span></h1>
+            <p class="tagline" th:text="${guide.headline}">Headline</p>
+            <div class="meta-row">
+                <span><i class="ic i-star"></i>
+                    <b th:if="${guide.reviewCount > 0}" th:text="${#numbers.formatDecimal(guide.averageRating,1,1)} + ' from ' + ${guide.reviewCount} + (${guide.reviewCount} == 1 ? ' review' : ' reviews')">4.8 from 12 reviews</b>
+                    <span th:unless="${guide.reviewCount > 0}">No reviews yet</span></span>
+                <span><i class="ic i-pin"></i><span th:text="${guide.region}">Kandy</span></span>
+                <span><i class="ic i-clock"></i><span th:text="${guide.yearsExperience} + ' years of experience'">5 years of experience</span></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="detail-grid">
+        <div>
+            <section class="detail-sec">
+                <h2>About</h2>
+                <p class="prose" th:text="${guide.bio}"></p>
+            </section>
+            <section class="detail-sec" th:if="${guide.specialties != null and !#strings.isEmpty(guide.specialties)}">
+                <h2>Specialties</h2>
+                <div class="chips"><span class="chip" th:each="s : ${#strings.arraySplit(guide.specialties, ',')}" th:text="${#strings.trim(s)}"></span></div>
+            </section>
+            <section class="detail-sec" th:if="${guide.languages != null and !#strings.isEmpty(guide.languages)}">
+                <h2>Languages</h2>
+                <div class="chips"><span class="chip line" th:each="l : ${#strings.arraySplit(guide.languages, ',')}"><i class="ic i-globe"></i><span th:text="${#strings.trim(l)}"></span></span></div>
+            </section>
+            <section class="detail-sec">
+                <h2>Traveller reviews</h2>
+                <div class="empty" th:if="${#lists.isEmpty(reviews)}" style="padding:36px 20px">
+                    <i class="ic i-message"></i><h3>No reviews yet</h3><p style="margin:0">Reviews appear here after a tour has been completed.</p>
+                </div>
+                <div class="card review-summary" th:unless="${#lists.isEmpty(reviews)}">
+                    <span class="score" th:text="${#numbers.formatDecimal(guide.averageRating,1,1)}">4.8</span>
+                    <div><span class="stars" style="font-size:1.2rem" th:text="${guide.stars}"></span><br>
+                        <span class="muted" th:text="'Based on ' + ${guide.reviewCount} + (${guide.reviewCount} == 1 ? ' review' : ' reviews')">Based on 12 reviews</span></div>
+                </div>
+                <div>
+                    <article class="review-item" th:each="r : ${reviews}">
+                        <span class="avatar sm" th:classappend="'av-' + ${r.tourist.id % 5}" th:text="${#strings.substring(r.tourist.fullName,0,1)}">T</span>
+                        <div>
+                            <div class="who"><b th:text="${r.tourist.fullName}">Traveller</b>
+                                <span class="stars" th:text="${r.stars}"></span>
+                                <small th:text="${#temporals.format(r.createdAt,'dd MMM yyyy')}">01 Jan 2026</small></div>
+                            <p th:text="${r.comment}"></p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <aside class="card book-card" aria-label="Booking">
+            <div class="big"><b th:text="'$' + ${#numbers.formatDecimal(guide.hourlyRate,1,2)}">$25.00</b><span class="muted">/ hour</span></div>
+            <ul class="facts">
+                <li><i class="ic i-pin"></i><span th:text="'Based in ' + ${guide.region}">Based in Kandy</span></li>
+                <li><i class="ic i-clock"></i><span th:text="${guide.yearsExperience} + ' years of experience'">5 years</span></li>
+                <li th:if="${guide.verified}"><i class="ic i-shield"></i><span>Profile verified by our team</span></li>
+            </ul>
+            <a class="btn gold lg block" th:href="@{/bookings/new(guideId=${guide.id})}" sec:authorize="hasRole('TOURIST')"><i class="ic i-calendar"></i>Book this guide</a>
+            <a class="btn gold lg block" th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in to book</a>
+            <p class="muted" sec:authorize="hasAnyRole('GUIDE','ADMIN')" style="margin:0">Only traveller accounts can make bookings.</p>
+            <p class="note" sec:authorize="!hasAnyRole('GUIDE','ADMIN')">Free to request. Nothing is charged online.</p>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

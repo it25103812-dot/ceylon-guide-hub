@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head"><div><h1>Admin overview</h1><p>Activity across travellers, guides and bookings.</p></div>
+        <a class="btn" th:href="@{/admin/users/new}"><i class="ic i-plus"></i>New user</a></div>
+    <nav th:replace="~{fragments/layout :: adminnav('dashboard')}"></nav>
+    <div class="stat-grid">
+        <div class="stat"><span class="stat-ic"><i class="ic i-users"></i></span><div><b th:text="${stats.totalUsers}">0</b><span>Users</span></div></div>
+        <div class="stat"><span class="stat-ic"><i class="ic i-user"></i></span><div><b th:text="${stats.tourists}">0</b><span>Travellers</span></div></div>
+        <div class="stat"><span class="stat-ic"><i class="ic i-briefcase"></i></span><div><b th:text="${stats.guides}">0</b><span>Guides</span></div></div>
+        <a class="stat warn" th:href="@{/admin/guides}" style="color:inherit;text-decoration:none"><span class="stat-ic"><i class="ic i-shield"></i></span><div><b th:text="${stats.unverifiedGuides}">0</b><span>Guides awaiting verification</span></div></a>
+        <div class="stat"><span class="stat-ic"><i class="ic i-message"></i></span><div><b th:text="${stats.totalReviews}">0</b><span>Reviews</span></div></div>
+        <div class="stat green"><span class="stat-ic"><i class="ic i-dollar"></i></span><div><b th:text="'$' + ${#numbers.formatDecimal(stats.revenue,1,'COMMA',2,'POINT')}">$0</b><span>Booked value (confirmed + completed)</span></div></div>
+    </div>
+
+    <section class="card" th:with="total=${stats.pendingBookings + stats.confirmedBookings + stats.completedBookings}">
+        <div class="sec-head" style="margin-bottom:0">
+            <div><h3 style="margin:0">Booking pipeline</h3><p th:text="${total} + (${total} == 1 ? ' booking' : ' bookings') + ' pending, confirmed or completed'">0 bookings</p></div>
+            <a class="btn-link" th:href="@{/admin/bookings}">Manage bookings <i class="ic i-arrow"></i></a>
+        </div>
+        <div class="pipe" th:if="${total > 0}">
+            <i class="p1" th:style="'width:' + ${stats.pendingBookings * 100.0 / total} + '%'"></i>
+            <i class="p2" th:style="'width:' + ${stats.confirmedBookings * 100.0 / total} + '%'"></i>
+            <i class="p3" th:style="'width:' + ${stats.completedBookings * 100.0 / total} + '%'"></i>
+        </div>
+        <div class="pipe" th:unless="${total > 0}"></div>
+        <div class="legend">
+            <span style="--c:var(--gold)">Pending <b th:text="${stats.pendingBookings}">0</b></span>
+            <span style="--c:#2b7fc4">Confirmed <b th:text="${stats.confirmedBookings}">0</b></span>
+            <span style="--c:var(--green)">Completed <b th:text="${stats.completedBookings}">0</b></span>
+        </div>
+    </section>
+
+    <section class="section-gap">
+        <h3>Latest bookings</h3>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Tour date</th><th>Traveller</th><th>Guide</th><th class="num">Total</th><th>Status</th></tr></thead>
+            <tbody>
+                <tr th:each="b : ${recent}">
+                    <td th:text="${#temporals.format(b.tourDate,'dd MMM yyyy')}"></td>
+                    <td th:text="${b.tourist.fullName}"></td>
+                    <td th:text="${b.guide.user.fullName}"></td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(b.totalPrice,1,2)}"></td>
+                    <td><span class="pill" th:classappend="'s-' + ${b.status.name().toLowerCase()}" th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Pending</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recent)}"><td colspan="5" class="muted" style="text-align:center;padding:32px">No bookings yet.</td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

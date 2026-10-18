@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Edit profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head" style="max-width:860px;margin-left:auto;margin-right:auto">
+        <div><h1>My guide profile</h1><p>This is what travellers see on your public page.</p></div>
+    </div>
+    <section class="card form-card wide">
+        <form th:action="@{/guide/profile}" th:object="${form}" method="post">
+            <div th:replace="~{fragments/forms :: globalErrors}"></div>
+            <div th:replace="~{fragments/forms :: guideFields}"></div>
+            <div class="form-actions">
+                <button class="btn" type="submit">Save profile</button>
+                <a class="btn ghost" th:href="@{/guide/dashboard}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

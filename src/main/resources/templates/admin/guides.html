@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Manage guides')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head"><div><h1>Guides</h1><p>Verify profiles and control which guides are listed. New guide accounts are created from <a th:href="@{/admin/users/new}">Users &rarr; New user</a> with the Guide role.</p></div></div>
+    <nav th:replace="~{fragments/layout :: adminnav('guides')}"></nav>
+    <div class="toolbar">
+        <div class="search"><i class="ic i-search"></i><input type="search" placeholder="Search name, email or region" aria-label="Search guides" data-table-filter="#guides-table" data-count="guides-count"></div>
+        <span class="count" id="guides-count"></span>
+    </div>
+    <div class="table-wrap"><table id="guides-table">
+        <thead><tr><th>Guide</th><th>Region</th><th class="num">Rate</th><th>Rating</th><th>Verified</th><th>Listed</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr th:each="g : ${guides}">
+                <td><div class="cell-user"><span class="avatar sm" th:classappend="'av-' + ${g.id % 5}" th:text="${#strings.substring(g.user.fullName,0,1)}">G</span>
+                    <div><b><a th:href="@{/guides/{id}(id=${g.id})}" th:text="${g.user.fullName}">Name</a></b><small th:text="${g.user.email}">email</small></div></div></td>
+                <td th:text="${g.region}"></td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(g.hourlyRate,1,2)}"></td>
+                <td><span class="stars" th:text="${g.stars}"></span> <small class="muted" th:text="'(' + ${g.reviewCount} + ')'"></small></td>
+                <td><span class="pill" th:classappend="${g.verified} ? 's-yes' : 's-pending'" th:text="${g.verified} ? 'Verified' : 'Awaiting'">Verified</span></td>
+                <td><span class="pill" th:classappend="${g.active} ? 's-yes' : 's-no'" th:text="${g.active} ? 'Listed' : 'Hidden'">Listed</span></td>
+                <td><div class="actions">
+                    <a class="btn ghost small" th:href="@{/admin/guides/{id}/edit(id=${g.id})}"><i class="ic i-edit"></i>Edit</a>
+                    <form th:action="@{/admin/guides/{id}/verified(id=${g.id})}" method="post"><input type="hidden" name="value" th:value="${!g.verified}">
+                        <button class="btn small" type="submit" th:text="${g.verified} ? 'Unverify' : 'Verify'"></button></form>
+                    <form th:action="@{/admin/guides/{id}/active(id=${g.id})}" method="post"><input type="hidden" name="value" th:value="${!g.active}">
+                        <button class="btn ghost small" type="submit" th:text="${g.active} ? 'Hide' : 'Show'"></button></form>
+                    <form th:action="@{/admin/guides/{id}/delete(id=${g.id})}" method="post" data-confirm="Delete this guide profile?"><button class="btn danger-ghost small" type="submit"><i class="ic i-trash"></i>Delete</button></form>
+                </div></td>
+            </tr>
+            <tr class="no-match" style="display:none"><td colspan="7">No guides match your search.</td></tr>
+        </tbody></table></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

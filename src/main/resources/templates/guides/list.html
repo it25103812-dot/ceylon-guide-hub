@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Find a guide')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container page">
+    <div class="page-head">
+        <div><h1>Find your guide</h1><p>Compare verified local guides by region, language and price.</p></div>
+    </div>
+
+    <div class="catalog">
+        <details class="fpanel" open>
+            <summary><i class="ic i-filter"></i>Filters<i class="ic i-chevron"></i></summary>
+            <form id="filter-form" th:action="@{/guides}" method="get" th:object="${criteria}">
+                <div class="field"><label for="keyword">Keyword</label>
+                    <div class="input-icon"><i class="ic i-search"></i><input type="text" id="keyword" name="keyword" th:value="*{keyword}" placeholder="Name, place, experience"></div></div>
+                <div class="field"><label for="region">Region</label><select id="region" name="region"><option value="">Any</option>
+                    <option th:each="r : ${regions}" th:value="${r}" th:text="${r}" th:selected="${r == criteria.region}"></option></select></div>
+                <div class="field"><label for="language">Language</label><select id="language" name="language"><option value="">Any</option>
+                    <option th:each="l : ${languageOptions}" th:value="${l}" th:text="${l}" th:selected="${l == criteria.language}"></option></select></div>
+                <div class="field"><label for="specialty">Specialty</label><select id="specialty" name="specialty"><option value="">Any</option>
+                    <option th:each="s : ${specialtyOptions}" th:value="${s}" th:text="${s}" th:selected="${s == criteria.specialty}"></option></select></div>
+                <div class="row">
+                    <div class="field"><label for="maxRate">Max rate ($/h)</label><input type="number" id="maxRate" name="maxRate" min="0" step="1" th:value="*{maxRate}" placeholder="Any"></div>
+                    <div class="field"><label for="minRating">Min rating</label><select id="minRating" name="minRating"><option value="">Any</option>
+                        <option th:each="m : ${#numbers.sequence(1,5)}" th:value="${m}" th:text="${m} + '+ stars'" th:selected="${criteria.minRating != null and criteria.minRating == m}"></option></select></div>
+                </div>
+                <div class="field"><label class="check"><input type="checkbox" name="verifiedOnly" value="true" th:checked="*{verifiedOnly}"> Verified guides only</label></div>
+                <button class="btn" type="submit"><i class="ic i-search"></i>Apply filters</button>
+                <a class="btn ghost" th:href="@{/guides}">Reset</a>
+            </form>
+        </details>
+
+        <section aria-label="Search results">
+            <div class="results-bar">
+                <p><b th:text="${page.totalElements}">0</b> <span th:text="${page.totalElements == 1} ? 'guide found' : 'guides found'">guides found</span></p>
+                <div class="sorter"><label for="sort">Sort by</label>
+                    <select id="sort" name="sort" form="filter-form" data-autosubmit>
+                        <option value="rating" th:selected="${criteria.sort == 'rating'}">Top rated</option>
+                        <option value="priceAsc" th:selected="${criteria.sort == 'priceAsc'}">Price: low to high</option>
+                        <option value="priceDesc" th:selected="${criteria.sort == 'priceDesc'}">Price: high to low</option>
+                        <option value="experience" th:selected="${criteria.sort == 'experience'}">Most experienced</option></select></div>
+            </div>
+
+            <div class="grid">
+                <article class="card gcard" th:each="g : ${page.content}">
+                    <div class="g-top">
+                        <span class="avatar" th:classappend="'av-' + ${g.id % 5}" th:text="${#strings.substring(g.user.fullName,0,1)}">N</span>
+                        <div>
+                            <h3><a th:href="@{/guides/{id}(id=${g.id})}" th:text="${g.user.fullName}">Name</a>
+                                <span class="vbadge" th:if="${g.verified}" title="Verified guide"><i class="ic i-check"></i></span></h3>
+                            <span class="rating" th:if="${g.reviewCount > 0}"><span class="stars" th:text="${g.stars}"></span>
+                                <span th:text="${#numbers.formatDecimal(g.averageRating,1,1)}">4.8</span><small th:text="'(' + ${g.reviewCount} + ')'">(12)</small></span>
+                            <span class="rating" th:unless="${g.reviewCount > 0}"><small>No reviews yet</small></span>
+                        </div>
+                    </div>
+                    <p class="g-head" th:text="${g.headline}">Headline</p>
+                    <div class="chips">
+                        <span class="chip line"><i class="ic i-pin"></i><span th:text="${g.region}">Kandy</span></span>
+                        <span class="chip line"><i class="ic i-clock"></i><span th:text="${g.yearsExperience} + ' yrs'">5 yrs</span></span>
+                        <span class="chip line" th:if="${g.languages != null}"><i class="ic i-globe"></i><span th:text="${g.languages}">English</span></span>
+                    </div>
+                    <div class="g-foot">
+                        <span class="price"><b th:text="'$' + ${#numbers.formatDecimal(g.hourlyRate,1,2)}">$25</b> <span>/ hour</span></span>
+                        <a class="btn small" th:href="@{/guides/{id}(id=${g.id})}">View profile</a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(page.content)}">
+                <i class="ic i-search"></i><h3>No guides match these filters</h3>
+                <p>Try a different region or language, or remove a filter.</p>
+                <a class="btn" th:href="@{/guides}">Reset filters</a>
+            </div>
+
+            <nav class="pager" th:if="${page.totalPages > 1}" aria-label="Pages">
+                <a th:if="${page.number > 0}" aria-label="Previous page"
+                   th:href="@{/guides(page=${page.number - 1},keyword=${criteria.keyword},region=${criteria.region},language=${criteria.language},specialty=${criteria.specialty},maxRate=${criteria.maxRate},minRating=${criteria.minRating},sort=${criteria.sort},verifiedOnly=${criteria.verifiedOnly})}">Previous</a>
+                <a th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:classappend="${i == page.number} ? 'cur'"
+                   th:text="${i + 1}" th:attr="aria-current=${i == page.number} ? 'page'"
+                   th:href="@{/guides(page=${i},keyword=${criteria.keyword},region=${criteria.region},language=${criteria.language},specialty=${criteria.specialty},maxRate=${criteria.maxRate},minRating=${criteria.minRating},sort=${criteria.sort},verifiedOnly=${criteria.verifiedOnly})}"></a>
+                <a th:if="${page.number + 1 < page.totalPages}" aria-label="Next page"
+                   th:href="@{/guides(page=${page.number + 1},keyword=${criteria.keyword},region=${criteria.region},language=${criteria.language},specialty=${criteria.specialty},maxRate=${criteria.maxRate},minRating=${criteria.minRating},sort=${criteria.sort},verifiedOnly=${criteria.verifiedOnly})}">Next</a>
+            </nav>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
